@@ -9,7 +9,7 @@ Dokumen ini memuat seluruh data penting proyek: tautan publik (*live links*), re
 
 | Layanan | Tautan / URL | Keterangan |
 |:---|:---|:---|
-| **🌐 Web Simulasi (Live Demo)** | [https://simulasipsd.netlify.app/](https://simulasipsd.netlify.app/) (GitHub Pages `286rx.github.io/simulasi-filter-psd` belum aktif) | Link utama yang bisa dibagikan ke dosen, asisten lab, dan teman. Bisa dibuka langsung dari browser laptop atau HP. |
+| **🌐 Web Simulasi (Live Demo)** | [https://286rx.github.io/simulasi-filter-psd/](https://286rx.github.io/simulasi-filter-psd/) (otomatis update tiap push) | Link utama yang bisa dibagikan ke dosen, asisten lab, dan teman. Bisa dibuka langsung dari browser laptop atau HP. |
 | **🐙 Repositori GitHub** | [https://github.com/286rx/simulasi-filter-psd](https://github.com/286rx/simulasi-filter-psd) | Halaman kode sumber publik, dokumentasi `README.md`, dan riwayat commit. |
 | **📦 Remote Git Origin** | `https://github.com/286rx/simulasi-filter-psd.git` | Alamat remote HTTPS untuk perintah `git push` dan `git pull`. |
 | **🚀 Opsi Cadangan (Netlify)** | [https://app.netlify.com/drop](https://app.netlify.com/drop) | Untuk deploy instan tanpa git (tinggal drag-and-drop folder proyek). |
@@ -96,7 +96,7 @@ git pull --rebase origin main
 ## 🎯 Panduan Singkat Cara Akses / Presentasi
 
 1. **Buka di Browser untuk Presentasi:**
-   Buka link: **[https://simulasipsd.netlify.app/](https://simulasipsd.netlify.app/)**
+   Buka link: **[https://286rx.github.io/simulasi-filter-psd/](https://286rx.github.io/simulasi-filter-psd/)**
 2. **Cadangan Tanpa Kuota / Offline:**
    Buka file lokal dengan double-click: [simulasi_filter_audio.html](file:///C:/Users/ocit/OneDrive/Documents/Tugas%20PSD%20-%20Simulasi%20Filter/simulasi_filter_audio.html)
 3. **Membaca Contekan Q&A Sebelum Ujian:**

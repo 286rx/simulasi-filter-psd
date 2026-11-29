@@ -1,14 +1,14 @@
 # 🎙️ Laboratorium Pemrosesan Sinyal Digital (PSD)
 ## Analisis dan Reduksi Noise pada Sinyal Audio Menggunakan Filter Digital FIR & IIR (Real-Time Live DSP)
 
-[![Live Demo](https://img.shields.io/badge/🌐%20Live%20Demo-Netlify-emerald?style=for-the-badge&logo=netlify)](https://simulasipsd.netlify.app/)
+[![Live Demo](https://img.shields.io/badge/🌐%20Live%20Demo-GitHub%20Pages-emerald?style=for-the-badge&logo=github)](https://286rx.github.io/simulasi-filter-psd/)
 [![Web Audio API](https://img.shields.io/badge/Engine-Web%20Audio%20API-blue?style=for-the-badge)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
 [![Python](https://img.shields.io/badge/Python-3.8+-yellow?style=for-the-badge&logo=python)](https://python.org)
 [![Library](https://img.shields.io/badge/Scipy-Signal%20%26%20Numpy-orange?style=for-the-badge)](https://scipy.org)
 
 Proyek ini merupakan instrumen simulasi dan evaluasi komputasi untuk mata kuliah **Pemrosesan Sinyal Digital (PSD) - S1 Teknik Elektro**. Proyek mengkaji efektivitas peredaman derau (*noise reduction*) pada sinyal suara menggunakan filter digital **Finite Impulse Response (FIR)** berfasa linear dan **Infinite Impulse Response (IIR - Butterworth)**.
 
-🔗 **Akses Langsung Simulasi Interaktif:** [https://simulasipsd.netlify.app/](https://simulasipsd.netlify.app/)
+🔗 **Akses Langsung Simulasi Interaktif:** [https://286rx.github.io/simulasi-filter-psd/](https://286rx.github.io/simulasi-filter-psd/) (cadangan: [simulasipsd.netlify.app](https://simulasipsd.netlify.app/))
 
 📴 **Tanpa internet:** buka file `simulasi_filter_audio.html` dengan double-click. Web ini tidak butuh library dari internet sama sekali.
 
@@ -282,7 +282,7 @@ FIR unggul di sini karena fasanya linear: bentuk gelombang 440 Hz + 880 Hz tetap
 
 ## 🌐 Cara Mengaktifkan GitHub Pages (Hosting Gratis)
 
-> Saat ini web aktif di Netlify (`https://simulasipsd.netlify.app/`). GitHub Pages belum diaktifkan, jadi alamat `286rx.github.io` masih 404 sampai langkah di bawah dilakukan.
+> ✅ GitHub Pages sudah aktif di `https://286rx.github.io/simulasi-filter-psd/` dan otomatis ter-update setiap kali ada `git push` ke `main`.
 
 Setelah Anda mem-push repositori ini ke GitHub:
 1. Buka repositori Anda di browser: `https://github.com/286rx/simulasi-filter-psd`
