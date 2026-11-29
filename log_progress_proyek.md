@@ -17,6 +17,8 @@ Dokumen ini disusun sebagai lembar asistensi mingguan ke dosen pembimbing/pengam
 | **Minggu 9-10** | **Implementasi Konvolusi & Filter (Tahap 4)** | Menerapkan algoritma konvolusi diskrit dan persamaan beda biquad pada sinyal terkontaminasi derau menggunakan Python & Web Audio API. | Selesai |
 | **Minggu 11-12** | **Analisis FFT & Evaluasi SNR (Tahap 5)** | Menghitung spektrum magnitude FFT (0–4000 Hz), mengukur peningkatan SNR ($\Delta\text{SNR} \approx +13$ dB), dan komparasi fasa linear. | Selesai |
 | **Minggu 13-14** | **Penyusunan UI Simulasi & Laporan Akhir** | Membangun visualisasi interaktif bertahap (stepper wizard) dan menyusun draft laporan akhir untuk presentasi. | Selesai |
+| **Minggu 15** | **Pengembangan Web Real-Time (Tahap 6)** | Menaikkan Fs ke 16 kHz (HD Voice), menambah rekam mikrofon & upload file, preset BPF/LPF/HPF, pemutar audio real-time, serta respon magnitudo, fasa, dan diagram pole-zero. | Selesai |
+| **Minggu 16** | **Analisis Lanjutan & Sinkronisasi (Tahap 7)** | Menambah energi per pita, pencari titik manis cutoff, group delay, respon impuls h[n], tabel perbandingan FIR vs IIR, pilihan jendela FIR, filter notch 50 Hz, dan spektrogram. Script Python disamakan dengan web (ΔSNR FIR +16,91 dB, IIR +4,96 dB). | Selesai |
 
 ---
 
@@ -47,3 +49,16 @@ Dokumen ini disusun sebagai lembar asistensi mingguan ke dosen pembimbing/pengam
   * Peningkatan SNR Filter FIR: **$+13.63$ dB**
   * Peningkatan SNR Filter IIR: **$+6.14$ dB**
   * FIR unggul pada fasa linear (tidak mendistorsi bentuk vokal), sedangkan IIR unggul pada kecepatan komputasi.
+
+#### 📍 Tahap 6: Web Simulasi Real-Time (Fs = 16 kHz)
+* **Perubahan parameter:** laju sampling dinaikkan dari 8 kHz ke **16 kHz** agar seluruh pita vokal (hingga 3.500 Hz) dan noise desis (4.500–5.000 Hz) berada di bawah Nyquist 8.000 Hz.
+* **Skenario utama web:** sinyal vokal sintetis 440 Hz + 880 Hz, noise dengkingan 4.500 Hz (amplitudo 0,5), preset **BPF 150–3.500 Hz**.
+* **Desain filter:** FIR windowed-sinc Hamming 41 taps; IIR Butterworth orde 4 per tepi cutoff (BPF = HPF orde 4 + LPF orde 4, 4 biquad).
+
+#### 📍 Tahap 7: Analisis Lanjutan & Sinkronisasi Python
+* **Kompensasi delay otomatis:** SNR dihitung setelah sinyal hasil filter digeser sebesar delay-nya, sehingga FIR dan IIR dibandingkan secara adil.
+* **Hasil kuantitatif skenario utama (web = Python):**
+  * SNR input: **1,58 dB**
+  * Peningkatan SNR Filter FIR: **+16,91 dB**
+  * Peningkatan SNR Filter IIR: **+4,96 dB**
+* **Pembahasan:** FIR 41 taps lebih curam di sekitar 3.500 Hz dan fasanya linear (group delay datar 20 sampel). IIR lebih hemat (20 perkalian/sampel vs 41), tetapi group delay-nya memuncak di dekat 150 Hz sehingga bentuk gelombang berubah dan SNR berbasis bentuk gelombang ikut turun.

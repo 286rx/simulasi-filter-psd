@@ -617,13 +617,17 @@ function quadRoots(a, b, c) {      // a z^2 + b z + c
 // =====================================================================
 function bestLag(c, y, maxLag = 150) {
   const s = 300, e = c.length - 300 - maxLag;
-  let best = 0, bestErr = Infinity;
+  const errs = new Float64Array(maxLag + 1);
+  let bestErr = Infinity;
   for (let L = 0; L <= maxLag; L++) {
     let err = 0;
     for (let i = s; i < e; i += 3) { const d = y[i + L] - c[i]; err += d * d; }
-    if (err < bestErr) { bestErr = err; best = L; }
+    errs[L] = err; if (err < bestErr) bestErr = err;
   }
-  return best;
+  // Sinyal periodik punya beberapa lag yang hampir sama baiknya (selisih 1 periode).
+  // Ambil lag TERKECIL yang error-nya dalam 5% dari yang terbaik = delay fisik filter.
+  for (let L = 0; L <= maxLag; L++) if (errs[L] <= bestErr * 1.05 + 1e-12) return L;
+  return 0;
 }
 function measureSNR(c, x, y, L) {
   const s = 300, e = c.length - 450;
@@ -823,7 +827,8 @@ function renderUI() {
     $('mOpsSub').textContent = `${fmt(state.taps * FS)} perkalian per detik`;
   } else {
     $('mPhase').textContent = 'Fasa non-linear'; $('mPhase').style.color = 'var(--amber)';
-    $('mPhaseSub').textContent = `Delay terukur ≈ ${lag} sampel (${fmt(lag / FS * 1000, 2)} ms)`;
+    const gdc = gdAtCenter('IIR');
+    $('mPhaseSub').textContent = `Delay berubah per frekuensi (tengah passband ≈ ${fmt(gdc, 1)} sampel)`;
     $('mOps').textContent = `${sosIIR.length * 5} ×/sampel`;
     $('mOpsSub').textContent = `${sosIIR.length} biquad · ${fmt(sosIIR.length * 5 * FS)} perkalian per detik`;
   }

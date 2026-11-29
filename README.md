@@ -265,18 +265,31 @@ Jalankan evaluasi komputasi:
 python simulasi_audio_filter.py
 ```
 
-Output console akan menampilkan kalkulasi matematis SNR (angka sedikit berubah tiap dijalankan karena noise putih acak):
-```text
-=== HASIL EVALUASI SNR ===
-SNR Sinyal Input (Noisy) : 2.93 dB
-SNR Sinyal Filter FIR    : 16.33 dB (Peningkatan: +13.40 dB)
-SNR Sinyal Filter IIR    : 9.05 dB (Peningkatan: +6.12 dB)
+Script ini memakai **parameter, desain filter, dan cara hitung SNR yang sama dengan web** (Fs = 16.000 Hz, BPF 150–3.500 Hz, FIR 41 taps Hamming, IIR Butterworth orde 4 per tepi, noise ber-seed). Jadi angkanya bisa dicocokkan langsung dengan kartu ΔSNR di web pada pengaturan awal.
 
-[INFO] Gambar grafik berhasil disimpan otomatis ke:
-       -> ...\hasil_simulasi_filter.png
+Pilihan tambahan:
+```bash
+python simulasi_audio_filter.py --noise white     # highfreq (default) | white | lowfreq | both
+python simulasi_audio_filter.py --no-show         # hanya simpan PNG
 ```
 
-FIR unggul di sini karena fasanya linear: bentuk gelombang 440 Hz + 880 Hz tetap utuh setelah difilter, sedangkan IIR menggeser fasa tiap frekuensi berbeda-beda.
+Output console (selalu sama karena noise memakai seed):
+```text
+=== HASIL EVALUASI SNR ===
+Skenario : BPF 150-3500 Hz, Fs = 16000 Hz, noise = highfreq (amp 0.5)
+SNR Sinyal Input (Noisy)          :   1.58 dB
+SNR Filter FIR (Hamming, 41 taps) :  18.49 dB (Peningkatan: +16.91 dB, lag penyelarasan 20 sampel)
+SNR Filter IIR (Butterworth)      :   6.55 dB (Peningkatan: +4.96 dB, lag penyelarasan 35 sampel)
+```
+
+| Jenis noise | ΔSNR FIR | ΔSNR IIR |
+|:---|:---:|:---:|
+| `highfreq` (sinus 4.500 Hz) | +16,9 dB | +5,0 dB |
+| `white` (AWGN) | +3,5 dB | −0,5 dB |
+| `lowfreq` (hum 120 Hz) | +3,6 dB | +3,8 dB |
+| `both` (120 Hz + 5.000 Hz) | +6,3 dB | +3,4 dB |
+
+FIR unggul hampir di semua kasus karena dua hal: (1) lereng FIR 41 taps lebih curam daripada Butterworth orde 4 di sekitar 3.500 Hz (lihat panel *Respon Magnitudo*), dan (2) fasanya linear, sehingga bentuk gelombang 440 Hz + 880 Hz tetap utuh (lihat panel *Group Delay*). IIR hanya menang tipis untuk hum 120 Hz, karena FIR 41 taps tidak cukup panjang untuk membuat tepi 150 Hz yang tajam.
 
 ---
 
