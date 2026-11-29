@@ -125,7 +125,7 @@ Semua presenter memakai **web yang sama**. Setiap orang menjelaskan **bagian web
 * Klik **🎯 Pakai titik terbaik** → slider langsung lompat ke titik itu.
 * Kurva turun tajam saat cutoff melewati frekuensi noise (4.500 Hz). Itu bukti visual bahwa noise mulai lolos.
 * Catatan untuk dosen: pada sinyal sintetis (hanya 440 + 880 Hz) titik terbaik bisa sangat rendah, karena tidak ada konsonan. Pada suara asli, cutoff harus ±3.500 Hz agar konsonan 's', 't', 'k' tetap jelas.
-* **Coba dengan pola Ucapan "sa-si-su":** titik terbaik f<sub>high</sub> naik ke **±4.000 Hz**. Kurva turun di kiri (konsonan *s* ikut terpotong) dan turun di kanan (noise 4.500 Hz mulai lolos). Inilah bukti angka adanya *sweet spot*.
+* **Coba dengan pola Ucapan "sa-si-su":** titik terbaik f<sub>high</sub> naik ke **±4.000 Hz**. Di atas itu kurva jatuh tajam karena noise 4.500 Hz mulai lolos. Di bawahnya kurva hampir datar: energi konsonan *s* kecil dibanding vokal, jadi SNR nyaris tidak berubah, padahal telinga jelas mendengar suara jadi tumpul. Ini poin bagus untuk dosen: **SNR tidak selalu sama dengan kejelasan ucapan**.
 
 **Panduan angka cutoff:**
 
