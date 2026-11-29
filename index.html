@@ -215,6 +215,7 @@
             <span class="lbl2">Pola nada sintetis</span>
             <select id="selSynth">
               <option value="speech">Vokal harmonik (440 Hz + 880 Hz)</option>
+              <option value="talk">Ucapan sintetis "sa-si-su" (vokal + konsonan s)</option>
               <option value="pure">Nada murni sinusoidal (400 Hz)</option>
               <option value="dual">Dua nada uji BPF (800 Hz + 1.800 Hz)</option>
             </select>
@@ -246,6 +247,7 @@
             <option value="white">Desis acak (White Gaussian Noise)</option>
             <option value="lowfreq">Dengung listrik / hum (120 Hz)</option>
             <option value="both">Ganda: hum 120 Hz + desis 5.000 Hz</option>
+            <option value="pln">Dengung PLN 50 Hz (coba dengan notch)</option>
           </select>
           <div class="field">
             <div class="row"><span class="muted">Volume noise</span><b id="noiseAmpLbl" style="color:var(--noisy)">0,50</b></div>
@@ -291,12 +293,26 @@
             <div class="row"><span class="muted">Jumlah taps FIR (M)</span><b id="lblTaps">41 taps</b></div>
             <input type="range" id="sliderTaps" min="15" max="85" step="2" value="41">
           </div>
+          <div class="field">
+            <span class="lbl2">Jendela (window) FIR <span class="new">baru</span></span>
+            <select id="selWin">
+              <option value="rect">Persegi (tanpa jendela)</option>
+              <option value="hann">Hann</option>
+              <option value="hamming" selected>Hamming</option>
+              <option value="kaiser">Kaiser (β = 6)</option>
+              <option value="blackman">Blackman</option>
+            </select>
+          </div>
           <div class="stats">
             <div class="stat"><div class="k">Delay τ = (M−1)/2</div><div class="v" id="stDelay">–</div></div>
-            <div class="stat"><div class="k">Lebar transisi ≈ 3,3·F<sub>s</sub>/M</div><div class="v" id="stTrans">–</div></div>
+            <div class="stat"><div class="k" id="stTransK">Lebar transisi</div><div class="v" id="stTrans">–</div></div>
             <div class="stat"><div class="k">Perkalian / sampel</div><div class="v" id="stMul">–</div></div>
-            <div class="stat"><div class="k">Redaman stopband</div><div class="v">≈ −53 dB</div></div>
+            <div class="stat"><div class="k">Redaman stopband</div><div class="v" id="stAtt">–</div></div>
           </div>
+        </div>
+        <div class="field">
+          <label class="toggle" style="color:var(--fg)"><input type="checkbox" id="chkNotch" style="accent-color:var(--purple)"> Tambah notch 50 Hz (dengung PLN) <span class="new">baru</span></label>
+          <div class="small muted" style="margin-top:3px">Biquad IIR, Q = 30: membuang pita ±1,7 Hz di sekitar 50 Hz saja.</div>
         </div>
         <div class="note hidden" id="iirNote">Filter IIR Butterworth orde 4 per tepi cutoff (LPF/HPF: 2 biquad, BPF: 4 biquad). Slider taps hanya berlaku untuk FIR.</div>
       </div>
@@ -329,6 +345,16 @@
           </div>
         </div>
         <div class="chart"><canvas id="cvFFT"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Spektrogram: Waktu × Frekuensi <span class="new">baru</span></h3><div class="desc">Warna = energi (terang = kuat). Noise yang terus-menerus tampak sebagai garis mendatar; setelah difilter garis itu hilang. Garis putih = posisi audio yang sedang diputar.</div></div>
+        </div>
+        <div class="two">
+          <div><div class="small muted" style="margin-bottom:4px">Sebelum filter (bising)</div><div class="chart"><canvas id="cvSpecIn"></canvas></div></div>
+          <div><div class="small muted" style="margin-bottom:4px">Sesudah filter (hasil)</div><div class="chart"><canvas id="cvSpecOut"></canvas></div></div>
+        </div>
       </div>
 
       <div class="two">
@@ -403,7 +429,7 @@ const state = {
   source: 'synth', synth: 'speech',
   noiseOn: true, noiseType: 'highfreq', noiseAmp: 0.5,
   arch: 'FIR', mode: 'bandpass',
-  fc: 3000, fLow: 150, fHigh: 3500, taps: 41,
+  fc: 3000, fLow: 150, fHigh: 3500, taps: 41, win: 'hamming', notch: false,
   view: 'mag'
 };
 
@@ -434,7 +460,7 @@ function mulberry32(a) {            // PRNG ber-seed: noise sama setiap kali dih
 
 function buildNoise() {
   const rnd = mulberry32(2026);
-  const white = new Float32Array(N), hf = new Float32Array(N), lf = new Float32Array(N), both = new Float32Array(N);
+  const white = new Float32Array(N), hf = new Float32Array(N), lf = new Float32Array(N), both = new Float32Array(N), pln = new Float32Array(N);
   for (let n = 0; n < N; n++) {
     const t = n / FS;
     const u1 = Math.max(1e-9, rnd()), u2 = rnd();
@@ -442,11 +468,51 @@ function buildNoise() {
     hf[n] = Math.sin(2 * Math.PI * 4500 * t);
     lf[n] = Math.sin(2 * Math.PI * 120 * t);
     both[n] = 0.6 * Math.sin(2 * Math.PI * 120 * t) + 0.6 * Math.sin(2 * Math.PI * 5000 * t);
+    pln[n] = Math.sin(2 * Math.PI * 50 * t);
   }
-  noiseUnit = { white, highfreq: hf, lowfreq: lf, both };
+  noiseUnit = { white, highfreq: hf, lowfreq: lf, both, pln };
+}
+
+// Resonator formant (biquad band-pass, gain puncak 0 dB)
+function resonate(x, f, bw) {
+  const w0 = 2 * Math.PI * f / FS, al = Math.sin(w0) * Math.sinh(Math.log(2) / 2 * (bw / f) * w0 / Math.sin(w0)), a0 = 1 + al;
+  return applySOS(x, [{ b: [al / a0, 0, -al / a0], a: [1, -2 * Math.cos(w0) / a0, (1 - al) / a0] }]);
+}
+// Ucapan sintetis "sa-si-su-sa-si-su": konsonan s (desis 4–7 kHz) + vokal (pulsa glotal + 3 formant)
+function makeTalk() {
+  const rnd = mulberry32(77), out = new Float32Array(N);
+  const VOWELS = [[730, 1090, 2440], [270, 2290, 3010], [300, 870, 2240]];   // /a/, /i/, /u/
+  const SYL = 0.5, S_LEN = 0.13, V_LEN = 0.30;
+  for (let k = 0; k < 6; k++) {
+    const t0 = Math.round(k * SYL * FS), nS = Math.round(S_LEN * FS), nV = Math.round(V_LEN * FS);
+    // konsonan /s/: noise putih difilter ke 4–7 kHz
+    let s = new Float32Array(nS);
+    for (let i = 0; i < nS; i++) s[i] = rnd() * 2 - 1;
+    s = resonate(resonate(s, 5500, 3000), 6000, 2500);
+    for (let i = 0; i < nS; i++) { const env = Math.sin(Math.PI * i / nS) ** 0.7; out[t0 + i] += 1.8 * s[i] * env; }
+    // vokal: pulsa glotal (f0 turun 140→110 Hz) melewati formant
+    const pulses = new Float32Array(nV);
+    let phase = 0;
+    for (let i = 0; i < nV; i++) {
+      const f0 = 140 - 30 * i / nV;
+      phase += f0 / FS;
+      if (phase >= 1) { phase -= 1; pulses[i] = 1; }
+    }
+    const [F1, F2, F3] = VOWELS[k % 3];
+    const a = resonate(pulses, F1, 90), b2 = resonate(pulses, F2, 110), c = resonate(pulses, F3, 160);
+    const v0 = t0 + nS;
+    for (let i = 0; i < nV; i++) {
+      const env = Math.min(1, i / 400, (nV - i) / 800);
+      out[v0 + i] += env * (a[i] + 0.6 * b2[i] + 0.3 * c[i]) * 6;
+    }
+  }
+  let peak = 1e-6; for (let i = 0; i < N; i++) peak = Math.max(peak, Math.abs(out[i]));
+  for (let i = 0; i < N; i++) out[i] *= 0.75 / peak;
+  return out;
 }
 
 function makeSynth() {
+  if (state.synth === 'talk') return makeTalk();
   const b = new Float32Array(N);
   for (let n = 0; n < N; n++) {
     const t = n / FS;
@@ -471,8 +537,26 @@ function computeNoisy() {
 // =====================================================================
 //  DESAIN FILTER
 // =====================================================================
-// FIR: metode windowed-sinc dengan jendela Hamming
-function designFIR(M, mode, fc, fl, fh) {
+// Jendela FIR: k = faktor lebar transisi (Δf ≈ k·Fs/M), atten = redaman stopband tipikal
+const WINDOWS = {
+  rect:     { name: 'Persegi (tanpa jendela)', k: 0.9, atten: -21 },
+  hann:     { name: 'Hann', k: 3.1, atten: -44 },
+  hamming:  { name: 'Hamming', k: 3.3, atten: -53 },
+  kaiser:   { name: 'Kaiser (β = 6)', k: 3.9, atten: -63 },
+  blackman: { name: 'Blackman', k: 5.5, atten: -74 }
+};
+function besselI0(x) { let s = 1, t = 1; for (let k = 1; k < 30; k++) { t *= (x / (2 * k)) ** 2; s += t; } return s; }
+function windowValue(type, i, M) {
+  const r = 2 * Math.PI * i / (M - 1);
+  if (type === 'rect') return 1;
+  if (type === 'hann') return 0.5 - 0.5 * Math.cos(r);
+  if (type === 'blackman') return 0.42 - 0.5 * Math.cos(r) + 0.08 * Math.cos(2 * r);
+  if (type === 'kaiser') { const a = 2 * i / (M - 1) - 1; return besselI0(6 * Math.sqrt(Math.max(0, 1 - a * a))) / besselI0(6); }
+  return 0.54 - 0.46 * Math.cos(r);   // hamming
+}
+
+// FIR: metode windowed-sinc
+function designFIR(M, mode, fc, fl, fh, win = state.win) {
   const h = new Float64Array(M), c = (M - 1) / 2;
   const sinc = (f, n) => n === 0 ? 2 * f : Math.sin(2 * Math.PI * f * n) / (Math.PI * n);
   for (let i = 0; i < M; i++) {
@@ -481,7 +565,7 @@ function designFIR(M, mode, fc, fl, fh) {
     if (mode === 'lowpass') v = sinc(fc / FS, n);
     else if (mode === 'highpass') v = (n === 0 ? 1 : 0) - sinc(fc / FS, n);
     else v = sinc(fh / FS, n) - sinc(fl / FS, n);
-    h[i] = v * (0.54 - 0.46 * Math.cos(2 * Math.PI * i / (M - 1)));
+    h[i] = v * windowValue(win, i, M);
   }
   // Normalisasi: gain 0 dB di frekuensi acuan pita lolos
   const fRef = mode === 'lowpass' ? 0 : mode === 'highpass' ? FS / 2 : Math.sqrt(fl * fh);
@@ -531,9 +615,17 @@ function applySOS(x, sos) {
   }
   return cur;
 }
+// Notch 50 Hz (dengung PLN): biquad dengan zero tepat di lingkaran satuan pada 50 Hz
+const NOTCH_F = 50, NOTCH_Q = 30;
+function notchSOS(on = state.notch) {
+  if (!on) return [];
+  const w0 = 2 * Math.PI * NOTCH_F / FS, c = Math.cos(w0), al = Math.sin(w0) / (2 * NOTCH_Q), a0 = 1 + al;
+  return [{ b: [1 / a0, -2 * c / a0, 1 / a0], a: [1, -2 * c / a0, (1 - al) / a0] }];
+}
 function runFilter(arch, x, p = state) {
-  if (arch === 'FIR') return applyFIR(x, designFIR(p.taps, p.mode, p.fc, p.fLow, p.fHigh));
-  return applySOS(x, designIIR(p.mode, p.fc, p.fLow, p.fHigh));
+  const y = arch === 'FIR' ? applyFIR(x, designFIR(p.taps, p.mode, p.fc, p.fLow, p.fHigh, p.win))
+                           : applySOS(x, designIIR(p.mode, p.fc, p.fLow, p.fHigh));
+  return p.notch ? applySOS(y, notchSOS(true)) : y;
 }
 
 // =====================================================================
@@ -552,12 +644,10 @@ function polyResp(c, w) {
 }
 function freqResp(arch, f) {
   const w = 2 * Math.PI * f / FS;
-  if (arch === 'FIR') {
-    const r = polyResp(hFIR, w);
-    return { mag: Math.sqrt(r.m2), ph: Math.atan2(r.im, r.re), gd: r.gd };
-  }
   let Hr = 1, Hi = 0, gd = 0;
-  for (const s of sosIIR) {
+  let sections = arch === 'FIR' ? notchSOS() : sosIIR.concat(notchSOS());
+  if (arch === 'FIR') { const r = polyResp(hFIR, w); Hr = r.re; Hi = r.im; gd = r.gd; }
+  for (const s of sections) {
     const B = polyResp(s.b, w), A = polyResp(s.a, w);
     const qr = (B.re * A.re + B.im * A.im) / A.m2, qi = (B.im * A.re - B.re * A.im) / A.m2;
     [Hr, Hi] = [Hr * qr - Hi * qi, Hr * qi + Hi * qr];
@@ -698,8 +788,10 @@ function recompute() {
   computeNoisy();
   hFIR = designFIR(state.taps, state.mode, state.fc, state.fLow, state.fHigh);
   sosIIR = designIIR(state.mode, state.fc, state.fLow, state.fHigh);
-  filtered = state.arch === 'FIR' ? applyFIR(noisy, hFIR) : applySOS(noisy, sosIIR);
-  other = state.arch === 'FIR' ? applySOS(noisy, sosIIR) : applyFIR(noisy, hFIR);
+  const nt = notchSOS();
+  const yFIR = applySOS(applyFIR(noisy, hFIR), nt), yIIR = applySOS(noisy, sosIIR.concat(nt));
+  filtered = state.arch === 'FIR' ? yFIR : yIIR;
+  other = state.arch === 'FIR' ? yIIR : yFIR;
 
   lag = bestLag(clean, filtered);
   const lagOther = bestLag(clean, other);
@@ -708,6 +800,7 @@ function recompute() {
   state._lagOther = lagOther;
 
   spec = { clean: avgSpectrum(clean), noisy: avgSpectrum(noisy), filt: avgSpectrum(filtered) };
+  buildSpectrograms();
 }
 
 let rafPending = false, sweepTimer = null;
@@ -806,10 +899,16 @@ function renderUI() {
   $('lblTaps').textContent = `${state.taps} taps`; $('sliderTaps').value = state.taps;
   const tau = (state.taps - 1) / 2;
   $('stDelay').textContent = `${tau} sampel (${fmt(tau / FS * 1000, 2)} ms)`;
-  $('stTrans').textContent = `± ${fmt(3.3 * FS / state.taps)} Hz`;
+  const W = WINDOWS[state.win];
+  $('stTransK').innerHTML = `Lebar transisi ≈ ${fmt(W.k, 1)}·F<sub>s</sub>/M`;
+  $('stTrans').textContent = `± ${fmt(W.k * FS / state.taps)} Hz`;
   $('stMul').textContent = `${state.taps} perkalian`;
+  $('stAtt').textContent = `≈ ${W.atten} dB`;
+  $('selWin').value = state.win;
+  $('chkNotch').checked = state.notch;
 
   // metrik
+  const nx = state.notch ? 5 : 0;   // biquad notch = 5 perkalian/sampel
   const [pb, pbSub] = passbandText();
   $('mPass').textContent = pb; $('mPassSub').textContent = pbSub;
   if (snr) {
@@ -823,14 +922,14 @@ function renderUI() {
   if (state.arch === 'FIR') {
     $('mPhase').textContent = 'Fasa linear'; $('mPhase').style.color = 'var(--purple)';
     $('mPhaseSub').textContent = `Delay konstan ${tau} sampel = ${fmt(tau / FS * 1000, 2)} ms`;
-    $('mOps').textContent = `${state.taps} ×/sampel`;
-    $('mOpsSub').textContent = `${fmt(state.taps * FS)} perkalian per detik`;
+    $('mOps').textContent = `${state.taps + nx} ×/sampel`;
+    $('mOpsSub').textContent = `${fmt((state.taps + nx) * FS)} perkalian per detik${state.notch ? ' (termasuk notch)' : ''}`;
   } else {
     $('mPhase').textContent = 'Fasa non-linear'; $('mPhase').style.color = 'var(--amber)';
     const gdc = gdAtCenter('IIR');
     $('mPhaseSub').textContent = `Delay berubah per frekuensi (tengah passband ≈ ${fmt(gdc, 1)} sampel)`;
-    $('mOps').textContent = `${sosIIR.length * 5} ×/sampel`;
-    $('mOpsSub').textContent = `${sosIIR.length} biquad · ${fmt(sosIIR.length * 5 * FS)} perkalian per detik`;
+    $('mOps').textContent = `${sosIIR.length * 5 + nx} ×/sampel`;
+    $('mOpsSub').textContent = `${sosIIR.length + (state.notch ? 1 : 0)} biquad · ${fmt((sosIIR.length * 5 + nx) * FS)} perkalian per detik`;
   }
 
   renderBandsCaption();
@@ -867,12 +966,12 @@ function renderTable() {
     ['ΔSNR pada sinyal ini', g(sF) + (winner === 'FIR' ? ' <span class="good">✓ lebih baik</span>' : ''), g(sI) + (winner === 'IIR' ? ' <span class="good">✓ lebih baik</span>' : '')],
     ['Respon fasa', 'Linear: semua frekuensi tertunda sama', 'Non-linear: delay berbeda tiap frekuensi (ikut menurunkan ΔSNR, karena SNR dihitung dari bentuk gelombang)'],
     ['Delay di tengah passband', `${fmt(gF, 1)} sampel (${fmt(gF / FS * 1000, 2)} ms)`, `${fmt(gI, 1)} sampel (${fmt(gI / FS * 1000, 2)} ms)`],
-    ['Perkalian per sampel', `${state.taps}`, `${sosIIR.length * 5} (${sosIIR.length} biquad × 5)`],
+    ['Perkalian per sampel', `${state.taps}${state.notch ? ' + 5 (notch)' : ''}`, `${sosIIR.length * 5} (${sosIIR.length} biquad × 5)${state.notch ? ' + 5 (notch)' : ''}`],
     ['Koefisien disimpan', `${state.taps} (h[0] … h[${state.taps - 1}])`, `${sosIIR.length * 5} (b₀ b₁ b₂ a₁ a₂ × ${sosIIR.length})`],
     ['Kestabilan', `Selalu stabil: ${state.taps - 1} pole di z = 0`, `Stabil: |pole| maks = ${fmt(maxPoleRadius(), 3)} &lt; 1`],
     ['Struktur', 'Non-rekursif (hanya input)', 'Rekursif (pakai output sebelumnya)']
   ];
-  $('thFIR').textContent = `FIR (Hamming, ${state.taps} taps)`;
+  $('thFIR').textContent = `FIR (${WINDOWS[state.win].name}, ${state.taps} taps)`;
   $('thFIR').className = fir ? 'act' : '';
   $('thIIR').textContent = iirName();
   $('thIIR').className = fir ? '' : 'act';
@@ -1029,7 +1128,7 @@ function drawSweep() {
   const name = ax.key === 'fHigh' ? 'f<sub>high</sub>' : 'f<sub>c</sub>';
   $('sweepDesc').innerHTML = `ΔSNR (${state.arch}) jika ${name} digeser, pengaturan lain tetap.`;
   $('sweepCaption').innerHTML = `Titik terbaik: <b>${name} = ${fmt(best.v)} Hz</b> → ΔSNR <b>${best.g >= 0 ? '+' : ''}${fmt(best.g, 1)} dB</b>. Garis putus-putus biru = posisi slider sekarang.` +
-    (state.source === 'synth' ? ' <i>Catatan: sinyal sintetis hanya berisi nada rendah, jadi cutoff rendah pun aman. Pada suara asli, konsonan (s, t, k) butuh frekuensi sampai ±3.500 Hz.</i>' : '');
+    (state.source === 'synth' && state.synth !== 'talk' ? ' <i>Catatan: sinyal sintetis hanya berisi nada rendah, jadi cutoff rendah pun aman. Pada suara asli, konsonan (s, t, k) butuh frekuensi sampai ±3.500 Hz.</i>' : '');
 }
 
 const ACAD_TEXT = {
@@ -1116,12 +1215,14 @@ function drawAcad() {
 
 function drawPZ(g) {
   const { ctx, w, h } = g;
-  const key = `${state.taps}|${state.mode}|${state.fc}|${state.fLow}|${state.fHigh}`;
+  const key = `${state.taps}|${state.mode}|${state.fc}|${state.fLow}|${state.fHigh}|${state.win}`;
   if (pzCache.key !== key) pzCache = { key, zeros: polyRoots(hFIR) };
+  const notchZ = [], notchP = [];
+  notchSOS().forEach(s => { notchZ.push(...quadRoots(s.b[0], s.b[1], s.b[2])); notchP.push(...quadRoots(1, s.a[1], s.a[2])); });
   const iirZ = [], iirP = [];
-  sosIIR.forEach(s => { iirZ.push(...quadRoots(s.b[0], s.b[1], s.b[2])); iirP.push(...quadRoots(1, s.a[1], s.a[2])); });
+  sosIIR.concat(notchSOS()).forEach(s => { iirZ.push(...quadRoots(s.b[0], s.b[1], s.b[2])); iirP.push(...quadRoots(1, s.a[1], s.a[2])); });
   const panels = [
-    { title: `FIR (${state.taps} taps)`, color: css('--fir'), zeros: pzCache.zeros, poles: [[0, 0]], poleLabel: `${state.taps - 1}×`, act: state.arch === 'FIR' },
+    { title: `FIR (${state.taps} taps)`, color: css('--fir'), zeros: pzCache.zeros.concat(notchZ), poles: [[0, 0]].concat(notchP), poleLabel: `${state.taps - 1}×`, act: state.arch === 'FIR' },
     { title: iirName(), color: css('--iir'), zeros: iirZ, poles: iirP, act: state.arch === 'IIR' }
   ];
   const VIEW = 1.6;
@@ -1156,7 +1257,82 @@ function drawPZ(g) {
   });
 }
 
-function drawAll() { drawTime(); drawFFT(); drawBands(); drawAcad(); drawSweep(); }
+// ---------------------------------------------------------------------
+//  SPEKTROGRAM (STFT 256 titik, hop 128, jendela Hann)
+// ---------------------------------------------------------------------
+const SP_N = 256, SP_HOP = 128, SP_MIN = -80, SP_MAX = 0;
+const spHann = Float64Array.from({ length: SP_N }, (_, i) => 0.5 * (1 - Math.cos(2 * Math.PI * i / (SP_N - 1))));
+function fftInPlace(re, im) {
+  const n = re.length;
+  for (let i = 0, j = 0; i < n - 1; i++) {
+    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
+    let k = n >> 1; while (k <= j) { j -= k; k >>= 1; } j += k;
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const half = len >> 1, ang = -2 * Math.PI / len, sr = Math.cos(ang), si = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let wr = 1, wi = 0;
+      for (let k = 0; k < half; k++) {
+        const a = i + k, b = a + half;
+        const vr = re[b] * wr - im[b] * wi, vi = re[b] * wi + im[b] * wr;
+        re[b] = re[a] - vr; im[b] = im[a] - vi; re[a] += vr; im[a] += vi;
+        [wr, wi] = [wr * sr - wi * si, wr * si + wi * sr];
+      }
+    }
+  }
+}
+const COLORMAP = [[13, 8, 135], [84, 2, 163], [139, 10, 165], [185, 50, 137], [219, 92, 104], [244, 136, 73], [254, 188, 43], [240, 249, 33]];
+function colorAt(v) {                 // v 0..1 → warna "plasma"
+  const x = Math.max(0, Math.min(1, v)) * (COLORMAP.length - 1), i = Math.min(COLORMAP.length - 2, Math.floor(x)), f = x - i;
+  return COLORMAP[i].map((c, k) => c + (COLORMAP[i + 1][k] - c) * f);
+}
+function spectrogramImage(buf) {
+  const frames = Math.floor((buf.length - SP_N) / SP_HOP) + 1, bins = SP_N / 2;
+  const img = new ImageData(frames, bins);
+  const re = new Float64Array(SP_N), im = new Float64Array(SP_N), norm = (SP_N / 4) ** 2;
+  for (let f = 0; f < frames; f++) {
+    const off = f * SP_HOP;
+    for (let i = 0; i < SP_N; i++) { re[i] = buf[off + i] * spHann[i]; im[i] = 0; }
+    fftInPlace(re, im);
+    for (let b = 0; b < bins; b++) {
+      const db = 10 * Math.log10(Math.max((re[b] * re[b] + im[b] * im[b]) / norm, 1e-12));
+      const [r, g, bl] = colorAt((db - SP_MIN) / (SP_MAX - SP_MIN));
+      const p = ((bins - 1 - b) * frames + f) * 4;
+      img.data[p] = r; img.data[p + 1] = g; img.data[p + 2] = bl; img.data[p + 3] = 255;
+    }
+  }
+  const c = document.createElement('canvas');
+  c.width = frames; c.height = bins;
+  c.getContext('2d').putImageData(img, 0, 0);
+  return c;
+}
+let specImgs = { in: null, out: null };
+function buildSpectrograms() { specImgs = { in: spectrogramImage(noisy), out: spectrogramImage(filtered) }; }
+function drawSpec(id, img) {
+  const g = prep($(id)); if (!g || !img) return;
+  const f = frame(g, { x0: 0, x1: SECONDS, y0: 0, y1: 8000, xt: [0, 1, 2, 3], xf: v => `${v} s`, yt: [0, 2000, 4000, 6000, 8000], yf: kHz, left: 36 });
+  g.ctx.imageSmoothingEnabled = true;
+  g.ctx.drawImage(img, f.L, f.T, f.pw, f.ph);
+  g.ctx.save(); g.ctx.strokeStyle = 'rgba(255,255,255,.75)'; g.ctx.setLineDash([4, 4]); g.ctx.lineWidth = 1.2;
+  (state.mode === 'bandpass' ? [state.fLow, state.fHigh] : [state.fc]).forEach(fr => { g.ctx.beginPath(); g.ctx.moveTo(f.L, f.Y(fr)); g.ctx.lineTo(f.L + f.pw, f.Y(fr)); g.ctx.stroke(); });
+  g.ctx.restore();
+  if (isPlaying && audioCtx) {
+    const tNow = ((audioCtx.currentTime - playStart) % SECONDS + SECONDS) % SECONDS;
+    g.ctx.strokeStyle = '#fff'; g.ctx.lineWidth = 2;
+    g.ctx.beginPath(); g.ctx.moveTo(f.X(tNow), f.T); g.ctx.lineTo(f.X(tNow), f.T + f.ph); g.ctx.stroke();
+  }
+  f.done();
+}
+function drawSpecs() { drawSpec('cvSpecIn', specImgs.in); drawSpec('cvSpecOut', specImgs.out); }
+let specAnim = false;
+function animateSpecs() {
+  if (specAnim) return;
+  specAnim = true;
+  const loop = () => { drawSpecs(); if (isPlaying) requestAnimationFrame(loop); else { specAnim = false; drawSpecs(); } };
+  requestAnimationFrame(loop);
+}
+
+function drawAll() { drawTime(); drawFFT(); drawSpecs(); drawBands(); drawAcad(); drawSweep(); }
 
 // =====================================================================
 //  AUDIO
@@ -1183,6 +1359,7 @@ function play(t) {
   track = t; isPlaying = true;
   startSource(trackBuffer(), 0);
   renderPlayer();
+  animateSpecs();
 }
 function hotSwap() {
   if (!isPlaying || !audioCtx) return;
@@ -1279,6 +1456,8 @@ $('sliderFc').addEventListener('input', e => { state.fc = +e.target.value; updat
 $('sliderLow').addEventListener('input', e => { state.fLow = Math.min(+e.target.value, state.fHigh - 200); update(); });
 $('sliderHigh').addEventListener('input', e => { state.fHigh = Math.max(+e.target.value, state.fLow + 200); update(); });
 $('sliderTaps').addEventListener('input', e => { state.taps = +e.target.value; update(); });
+$('selWin').addEventListener('change', e => { state.win = e.target.value; update(); });
+$('chkNotch').addEventListener('change', e => { state.notch = e.target.checked; update(); });
 $('btnSweet').addEventListener('click', () => { if (sweep) { state[sweep.ax.key] = sweep.best.v; update(); } });
 
 // Tema, layar penuh, ekspor

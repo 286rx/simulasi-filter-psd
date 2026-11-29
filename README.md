@@ -45,11 +45,12 @@ Semua ada dalam **satu halaman**. Urutannya dari atas ke bawah:
 | **⚡ Preset Cepat** | 🎙️ Bersihkan Vokal (BPF), 🔇 Potong Desis (LPF), 💨 Potong Dengung (HPF) |
 | **4 Kartu Metrik** | Pita lolos, peningkatan kualitas ΔSNR, karakteristik fasa & delay, beban komputasi |
 | **🎧 Pemutar Audio** (kiri) | Putar 1. Asli · 2. + Noise · 3. Filter. Audio berubah langsung saat slider digeser |
-| **🎙️ 1. Sumber Suara** (kiri) | Sintetis, rekam mikrofon 3 detik, atau upload file (termasuk rekaman WhatsApp) |
-| **⚡ 2. Injeksi Noise Buatan** (kiri) | Dengkingan 4.500 Hz, desis acak (AWGN), dengung 120 Hz, atau gabungan |
-| **🎛️ 3. Desain Filter Digital** (kiri) | Mode BPF/LPF/HPF, arsitektur FIR/IIR, slider cutoff, slider taps + info delay & lebar transisi |
+| **🎙️ 1. Sumber Suara** (kiri) | Sintetis (nada 440 + 880 Hz, ucapan sintetis "sa-si-su" 🆕, dll), rekam mikrofon 3 detik, atau upload file (termasuk rekaman WhatsApp) |
+| **⚡ 2. Injeksi Noise Buatan** (kiri) | Dengkingan 4.500 Hz, desis acak (AWGN), dengung 120 Hz, gabungan, atau dengung PLN 50 Hz 🆕 |
+| **🎛️ 3. Desain Filter Digital** (kiri) | Mode BPF/LPF/HPF, arsitektur FIR/IIR, slider cutoff, slider taps, pilihan jendela FIR 🆕 + info delay/transisi/redaman, tombol notch 50 Hz 🆕 |
 | **Domain Waktu** | Bentuk gelombang asli, bising, dan hasil filter (sudah digeser sebesar delay filter) |
 | **Domain Frekuensi (FFT)** | Spektrum input vs hasil, area hijau = passband |
+| **Spektrogram** 🆕 | Peta waktu × frekuensi sebelum dan sesudah filter, dengan garis posisi audio yang bergerak saat diputar |
 | **Energi per Pita Frekuensi** 🆕 | Energi pita bass / vokal / treble sebelum dan sesudah filter |
 | **Pencari Titik Manis f<sub>c</sub>** 🆕 | Kurva ΔSNR untuk semua nilai cutoff + tombol 🎯 *Pakai titik terbaik* |
 | **🎓 Karakteristik Teoretis** | Tab Magnitudo, Fasa, Group Delay 🆕, Respon Impuls h[n] 🆕, Pole-Zero. FIR dan IIR digambar bersamaan |
@@ -66,16 +67,16 @@ Semua ada dalam **satu halaman**. Urutannya dari atas ke bawah:
 Semua presenter memakai **web yang sama**. Setiap orang menjelaskan **bagian web yang berbeda**, berurutan dari Bagian 1 sampai 4.
 
 **Persiapan sebelum mulai** (cukup sekali, oleh Presenter 1):
-1. Buka web, pilih sumber **🎵 Sintetis**, pastikan **⚡ Injeksi Noise Buatan = Aktif** (jenis: dengkingan 4.500 Hz).
+1. Buka web, pilih sumber **🎵 Sintetis** dengan pola **Ucapan sintetis "sa-si-su"**, pastikan **⚡ Injeksi Noise Buatan = Aktif** (jenis: dengkingan 4.500 Hz). Pola ini terdengar seperti suara orang dan selalu jalan tanpa mikrofon.
 2. Centang **Loop terus**, lalu klik **▶ 3. Filter**. Audio dibiarkan menyala selama presentasi.
 3. Jika ingin lebih nyata: pilih **🔴 Rekam Mic**, rekam 3 detik suara sendiri, lalu nyalakan noise buatan.
 
 | Presenter | Bagian | Area web yang ditunjuk |
 |:---:|:---|:---|
-| **1** | Tombol Preset Cepat (BPF / LPF / HPF) | ⚡ Preset Cepat, Pemutar Audio, Spektrum FFT, **Energi per Pita** 🆕 |
+| **1** | Tombol Preset Cepat (BPF / LPF / HPF) | ⚡ Preset Cepat, Pemutar Audio, Spektrum FFT, **Spektrogram** 🆕, **Energi per Pita** 🆕 |
 | **2** | Slider Frekuensi Cutoff f<sub>c</sub> | Slider cutoff, Domain Waktu, Spektrum FFT, **Pencari Titik Manis** 🆕 |
-| **3** | Slider Taps Orde FIR (M) | Slider taps + info delay/transisi, tab **Magnitudo** & **Respon Impuls h[n]** 🆕 |
-| **4** | Pilihan Arsitektur FIR vs IIR | Tombol FIR/IIR, tab **Fasa**, **Group Delay** 🆕, **Pole-Zero**, **Tabel Perbandingan** 🆕 |
+| **3** | Slider Taps Orde FIR (M) | Slider taps, **Jendela FIR** 🆕, tab **Magnitudo** & **Respon Impuls h[n]** 🆕 |
+| **4** | Pilihan Arsitektur FIR vs IIR | Tombol FIR/IIR, tab **Fasa**, **Group Delay** 🆕, **Pole-Zero**, **Notch 50 Hz** 🆕, **Tabel Perbandingan** 🆕 |
 
 ---
 
@@ -93,6 +94,12 @@ Semua presenter memakai **web yang sama**. Setiap orang menjelaskan **bagian web
 * Tiga kelompok batang: **Bass/dengung (< 150 Hz)**, **Vokal (150 – 3.500 Hz)**, **Treble/desis (> 3.500 Hz)**.
 * Tiap kelompok punya 3 batang: **hijau = asli**, **merah = bising**, **biru = hasil filter**.
 * Dengan preset BPF dan noise dengkingan 4.500 Hz: batang merah di pita treble tinggi, batang biru di pita itu hilang (turun ±80 dB), sedangkan batang vokal hampir tidak berubah.
+
+**Fitur baru yang ditunjukkan: Spektrogram 🆕**
+* Sumbu mendatar = waktu (0–3 detik), sumbu tegak = frekuensi (0–8 kHz), warna terang = energi kuat.
+* Noise dengkingan tampak sebagai **garis mendatar terang di 4.500 Hz** pada panel kiri, dan **hilang** di panel kanan.
+* Dengan pola **Ucapan "sa-si-su"**, terlihat dua jenis bunyi: konsonan *s* = semburan tegak sampai 8 kHz, vokal = pita-pita formant di bawah 3 kHz.
+* Saat audio diputar, garis putih bergerak mengikuti suara yang sedang terdengar.
 
 **Poin penjelasan:**
 * Filter = "saringan" frekuensi. Preset hanya memilih **pita mana yang diloloskan** (passband) dan mana yang dibuang (stopband).
@@ -118,6 +125,7 @@ Semua presenter memakai **web yang sama**. Setiap orang menjelaskan **bagian web
 * Klik **🎯 Pakai titik terbaik** → slider langsung lompat ke titik itu.
 * Kurva turun tajam saat cutoff melewati frekuensi noise (4.500 Hz). Itu bukti visual bahwa noise mulai lolos.
 * Catatan untuk dosen: pada sinyal sintetis (hanya 440 + 880 Hz) titik terbaik bisa sangat rendah, karena tidak ada konsonan. Pada suara asli, cutoff harus ±3.500 Hz agar konsonan 's', 't', 'k' tetap jelas.
+* **Coba dengan pola Ucapan "sa-si-su":** titik terbaik f<sub>high</sub> naik ke **±4.000 Hz**. Kurva turun di kiri (konsonan *s* ikut terpotong) dan turun di kanan (noise 4.500 Hz mulai lolos). Inilah bukti angka adanya *sweet spot*.
 
 **Panduan angka cutoff:**
 
@@ -157,6 +165,19 @@ Semua presenter memakai **web yang sama**. Setiap orang menjelaskan **bagian web
 * Makin banyak taps, makin panjang "ekor" sinc yang ikut dipakai → lereng filter makin tajam.
 * Sebagai pembanding, batang oranye = respon impuls IIR yang **tidak pernah benar-benar berhenti** (asal nama *Infinite* Impulse Response).
 
+**Fitur baru yang ditunjukkan: Pilihan Jendela (Window) FIR 🆕**
+Ganti jendela di dropdown sambil melihat tab **Magnitudo**. Kotak info langsung menampilkan lebar transisi dan redaman stopband.
+
+| Jendela | Lebar transisi ≈ | Redaman stopband | Ciri di grafik |
+|:---|:---:|:---:|:---|
+| Persegi (tanpa jendela) | 0,9·F<sub>s</sub>/M | ≈ −21 dB | Lereng paling curam, tapi riak (*ripple*) stopband tinggi: *Gibbs phenomenon* |
+| Hann | 3,1·F<sub>s</sub>/M | ≈ −44 dB | Kompromi |
+| **Hamming** (default) | 3,3·F<sub>s</sub>/M | ≈ −53 dB | Pilihan standar untuk audio |
+| Kaiser (β = 6) | 3,9·F<sub>s</sub>/M | ≈ −63 dB | Bisa diatur lewat β |
+| Blackman | 5,5·F<sub>s</sub>/M | ≈ −74 dB | Redaman paling dalam, tapi lereng paling landai |
+
+Intinya: **jendela = tukar-menukar antara kecuraman lereng dan kedalaman redaman.** Untuk mendapatkan keduanya sekaligus, jumlah taps (M) harus dinaikkan.
+
 **Poin penjelasan:**
 * Lebar transisi berbanding terbalik dengan M: taps 2× lipat → transisi kira-kira 2× lebih sempit.
 * Dengan Fs = 16 kHz dan M = 41, FIR sulit membuat batas bawah 150 Hz yang tajam (transisinya ±1.300 Hz). Ini terlihat di tab Magnitudo: sisi kiri kurva FIR tidak turun dalam. Ini alasan nyata kenapa untuk cutoff rendah sering dipakai IIR atau taps yang jauh lebih banyak.
@@ -177,6 +198,12 @@ Semua presenter memakai **web yang sama**. Setiap orang menjelaskan **bagian web
   * **Tab Group Delay 🆕:** ada **puncak** di dekat cutoff: frekuensi di sana tertunda lebih lama dari yang lain.
   * **Tab Pole-Zero:** pole menyebar, tetapi semuanya **di dalam lingkaran satuan ($|z| < 1$)**. Nilai |z| maksimum ditampilkan di tabel.
   * **Intinya:** IIR jauh lebih hemat komputasi dan stabil selama semua pole di dalam lingkaran satuan.
+
+**Fitur baru yang ditunjukkan: Notch 50 Hz 🆕**
+* Pilih noise **Dengung PLN 50 Hz**, arsitektur **FIR**, preset **BPF**. Dengungnya masih terdengar, karena FIR 41 taps tidak cukup panjang untuk memotong tajam di 150 Hz (ΔSNR hanya **+3,9 dB**).
+* Centang **Tambah notch 50 Hz**: dengung hilang dan ΔSNR naik ke **+15,1 dB**. Biayanya hanya **+5 perkalian per sampel** (satu biquad).
+* Di tab **Pole-Zero** muncul sepasang zero tepat di lingkaran satuan pada sudut 50 Hz, dengan pole sangat dekat di dalamnya. Zero di lingkaran satuan = frekuensi itu diredam total. Pole yang dekat = lebar takiknya sangat sempit (Q = 30), sehingga frekuensi lain tidak terganggu.
+* Pesan untuk dosen: FIR dan IIR bisa **digabung**. FIR untuk pita utama (fasa linear), IIR notch untuk satu frekuensi pengganggu (hemat).
 
 **Fitur baru yang ditunjukkan: Tabel Perbandingan Langsung 🆕**
 * Kedua filter dijalankan pada **sinyal yang sama** dengan cutoff yang sama, jadi perbandingannya adil.
