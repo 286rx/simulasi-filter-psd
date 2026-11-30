@@ -294,7 +294,7 @@
             <input type="range" id="sliderTaps" min="15" max="85" step="2" value="41">
           </div>
           <div class="field">
-            <span class="lbl2">Jendela (window) FIR <span class="new">baru</span></span>
+            <span class="lbl2">Jendela (window) FIR</span>
             <select id="selWin">
               <option value="rect">Persegi (tanpa jendela)</option>
               <option value="hann">Hann</option>
@@ -311,7 +311,7 @@
           </div>
         </div>
         <div class="field">
-          <label class="toggle" style="color:var(--fg)"><input type="checkbox" id="chkNotch" style="accent-color:var(--purple)"> Tambah notch 50 Hz (dengung PLN) <span class="new">baru</span></label>
+          <label class="toggle" style="color:var(--fg)"><input type="checkbox" id="chkNotch" style="accent-color:var(--purple)"> Tambah notch 50 Hz (dengung PLN)</label>
           <div class="small muted" style="margin-top:3px">Biquad IIR, Q = 30: membuang pita ±1,7 Hz di sekitar 50 Hz saja.</div>
         </div>
         <div class="note hidden" id="iirNote">Filter IIR Butterworth orde 4 per tepi cutoff (LPF/HPF: 2 biquad, BPF: 4 biquad). Slider taps hanya berlaku untuk FIR.</div>
@@ -349,7 +349,7 @@
 
       <div class="card">
         <div class="card-head">
-          <div><h3>Spektrogram: Waktu × Frekuensi <span class="new">baru</span></h3><div class="desc">Warna = energi (terang = kuat). Noise yang terus-menerus tampak sebagai garis mendatar; setelah difilter garis itu hilang. Garis putih = posisi audio yang sedang diputar.</div></div>
+          <div><h3>Spektrogram: Waktu × Frekuensi</h3><div class="desc">Warna = energi (terang = kuat). Noise yang terus-menerus tampak sebagai garis mendatar; setelah difilter garis itu hilang. Garis putih = posisi audio yang sedang diputar.</div></div>
         </div>
         <div class="two">
           <div><div class="small muted" style="margin-bottom:4px">Sebelum filter (bising)</div><div class="chart"><canvas id="cvSpecIn"></canvas></div></div>
@@ -360,7 +360,7 @@
       <div class="two">
         <div class="card">
           <div class="card-head">
-            <div><h3>Energi per Pita Frekuensi <span class="new">baru</span></h3><div class="desc">Berapa banyak energi di tiap pita sebelum dan sesudah filter.</div></div>
+            <div><h3>Energi per Pita Frekuensi</h3><div class="desc">Berapa banyak energi di tiap pita sebelum dan sesudah filter.</div></div>
           </div>
           <div class="legend" style="margin-bottom:8px">
             <span><i class="sw" style="background:var(--clean)"></i>Asli</span>
@@ -373,7 +373,7 @@
 
         <div class="card">
           <div class="card-head">
-            <div><h3>Pencari Titik Manis f<sub>c</sub> <span class="new">baru</span></h3><div class="desc" id="sweepDesc">ΔSNR untuk setiap nilai cutoff.</div></div>
+            <div><h3>Pencari Titik Manis f<sub>c</sub></h3><div class="desc" id="sweepDesc">ΔSNR untuk setiap nilai cutoff.</div></div>
             <button class="btn" id="btnSweet" style="padding:5px 10px">🎯 Pakai titik terbaik</button>
           </div>
           <div class="chart"><canvas id="cvSweep"></canvas><div class="empty hidden" id="sweepEmpty">Nyalakan <b>Injeksi Noise Buatan</b> agar ada sinyal referensi untuk menghitung SNR.</div></div>
@@ -399,7 +399,7 @@
 
       <div class="card">
         <div class="card-head">
-          <div><h3>⚖️ Perbandingan Langsung FIR vs IIR <span class="new">baru</span></h3><div class="desc">Kedua filter dijalankan pada sinyal yang sama dengan pengaturan cutoff yang sama. Kolom yang disorot adalah filter yang sedang aktif.</div></div>
+          <div><h3>⚖️ Perbandingan Langsung FIR vs IIR</h3><div class="desc">Kedua filter dijalankan pada sinyal yang sama dengan pengaturan cutoff yang sama. Kolom yang disorot adalah filter yang sedang aktif.</div></div>
         </div>
         <div style="overflow-x:auto">
           <table class="cmp" id="tblCmp">

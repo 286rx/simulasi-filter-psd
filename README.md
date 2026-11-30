@@ -45,16 +45,16 @@ Semua ada dalam **satu halaman**. Urutannya dari atas ke bawah:
 | **⚡ Preset Cepat** | 🎙️ Bersihkan Vokal (BPF), 🔇 Potong Desis (LPF), 💨 Potong Dengung (HPF) |
 | **4 Kartu Metrik** | Pita lolos, peningkatan kualitas ΔSNR, karakteristik fasa & delay, beban komputasi |
 | **🎧 Pemutar Audio** (kiri) | Putar 1. Asli · 2. + Noise · 3. Filter. Audio berubah langsung saat slider digeser |
-| **🎙️ 1. Sumber Suara** (kiri) | Sintetis (nada 440 + 880 Hz, ucapan sintetis "sa-si-su" 🆕, dll), rekam mikrofon 3 detik, atau upload file (termasuk rekaman WhatsApp) |
-| **⚡ 2. Injeksi Noise Buatan** (kiri) | Dengkingan 4.500 Hz, desis acak (AWGN), dengung 120 Hz, gabungan, atau dengung PLN 50 Hz 🆕 |
-| **🎛️ 3. Desain Filter Digital** (kiri) | Mode BPF/LPF/HPF, arsitektur FIR/IIR, slider cutoff, slider taps, pilihan jendela FIR 🆕 + info delay/transisi/redaman, tombol notch 50 Hz 🆕 |
+| **🎙️ 1. Sumber Suara** (kiri) | Sintetis (nada 440 + 880 Hz, ucapan sintetis "sa-si-su", dll), rekam mikrofon 3 detik, atau upload file (termasuk rekaman WhatsApp) |
+| **⚡ 2. Injeksi Noise Buatan** (kiri) | Dengkingan 4.500 Hz, desis acak (AWGN), dengung 120 Hz, gabungan, atau dengung PLN 50 Hz |
+| **🎛️ 3. Desain Filter Digital** (kiri) | Mode BPF/LPF/HPF, arsitektur FIR/IIR, slider cutoff, slider taps, pilihan jendela FIR + info delay/transisi/redaman, tombol notch 50 Hz |
 | **Domain Waktu** | Bentuk gelombang asli, bising, dan hasil filter (sudah digeser sebesar delay filter) |
 | **Domain Frekuensi (FFT)** | Spektrum input vs hasil, area hijau = passband |
-| **Spektrogram** 🆕 | Peta waktu × frekuensi sebelum dan sesudah filter, dengan garis posisi audio yang bergerak saat diputar |
-| **Energi per Pita Frekuensi** 🆕 | Energi pita bass / vokal / treble sebelum dan sesudah filter |
-| **Pencari Titik Manis f<sub>c</sub>** 🆕 | Kurva ΔSNR untuk semua nilai cutoff + tombol 🎯 *Pakai titik terbaik* |
-| **🎓 Karakteristik Teoretis** | Tab Magnitudo, Fasa, Group Delay 🆕, Respon Impuls h[n] 🆕, Pole-Zero. FIR dan IIR digambar bersamaan |
-| **⚖️ Perbandingan FIR vs IIR** 🆕 | Tabel langsung: ΔSNR, fasa, delay, perkalian per sampel, koefisien, kestabilan |
+| **Spektrogram** | Peta waktu × frekuensi sebelum dan sesudah filter, dengan garis posisi audio yang bergerak saat diputar |
+| **Energi per Pita Frekuensi** | Energi pita bass / vokal / treble sebelum dan sesudah filter |
+| **Pencari Titik Manis f<sub>c</sub>** | Kurva ΔSNR untuk semua nilai cutoff + tombol 🎯 *Pakai titik terbaik* |
+| **🎓 Karakteristik Teoretis** | Tab Magnitudo, Fasa, Group Delay, Respon Impuls h[n], Pole-Zero. FIR dan IIR digambar bersamaan |
+| **⚖️ Perbandingan FIR vs IIR** | Tabel langsung: ΔSNR, fasa, delay, perkalian per sampel, koefisien, kestabilan |
 
 **Pintasan keyboard:** `Spasi` = putar/hentikan hasil filter · `F` = ganti FIR ↔ IIR.
 
@@ -73,10 +73,10 @@ Semua presenter memakai **web yang sama**. Setiap orang menjelaskan **bagian web
 
 | Presenter | Bagian | Area web yang ditunjuk |
 |:---:|:---|:---|
-| **1** | Tombol Preset Cepat (BPF / LPF / HPF) | ⚡ Preset Cepat, Pemutar Audio, Spektrum FFT, **Spektrogram** 🆕, **Energi per Pita** 🆕 |
-| **2** | Slider Frekuensi Cutoff f<sub>c</sub> | Slider cutoff, Domain Waktu, Spektrum FFT, **Pencari Titik Manis** 🆕 |
-| **3** | Slider Taps Orde FIR (M) | Slider taps, **Jendela FIR** 🆕, tab **Magnitudo** & **Respon Impuls h[n]** 🆕 |
-| **4** | Pilihan Arsitektur FIR vs IIR | Tombol FIR/IIR, tab **Fasa**, **Group Delay** 🆕, **Pole-Zero**, **Notch 50 Hz** 🆕, **Tabel Perbandingan** 🆕 |
+| **1** | Tombol Preset Cepat (BPF / LPF / HPF) | ⚡ Preset Cepat, Pemutar Audio, Spektrum FFT, **Spektrogram**, **Energi per Pita** |
+| **2** | Slider Frekuensi Cutoff f<sub>c</sub> | Slider cutoff, Domain Waktu, Spektrum FFT, **Pencari Titik Manis** |
+| **3** | Slider Taps Orde FIR (M) | Slider taps, **Jendela FIR**, tab **Magnitudo** & **Respon Impuls h[n]** |
+| **4** | Pilihan Arsitektur FIR vs IIR | Tombol FIR/IIR, tab **Fasa**, **Group Delay**, **Pole-Zero**, **Notch 50 Hz**, **Tabel Perbandingan** |
 
 ---
 
@@ -90,12 +90,12 @@ Semua presenter memakai **web yang sama**. Setiap orang menjelaskan **bagian web
 | **[🔇 Potong Desis (LPF)]** | Suara dengkingan nyaring atau desis hilang. Suara vokal terasa lebih empuk dan tebal (*warm*). | Area hijau menutup frekuensi atas (hanya meloloskan **0 – 3.000 Hz**). Garis biru di atas 3.000 Hz langsung jatuh ke dasar grafik. | Menggunakan **Low-Pass Filter**. Memotong komponen frekuensi tinggi yang biasanya menjadi sarang noise desis kipas laptop. |
 | **[💨 Potong Dengung (HPF)]** | Getaran bass rendah yang bikin speaker berdengung lenyap. Vokal terdengar lebih enteng dan kering. | Area hijau memotong frekuensi bawah (hanya meloloskan **200 – 8.000 Hz**). Sisi paling kiri grafik turun ke $-60\text{ dB}$. | Menggunakan **High-Pass Filter**. Menyingkirkan getaran listrik PLN 50/120 Hz atau getaran meja. |
 
-**Fitur baru yang ditunjukkan: Energi per Pita Frekuensi 🆕**
+**Fitur yang ditunjukkan: Energi per Pita Frekuensi**
 * Tiga kelompok batang: **Bass/dengung (< 150 Hz)**, **Vokal (150 – 3.500 Hz)**, **Treble/desis (> 3.500 Hz)**.
 * Tiap kelompok punya 3 batang: **hijau = asli**, **merah = bising**, **biru = hasil filter**.
 * Dengan preset BPF dan noise dengkingan 4.500 Hz: batang merah di pita treble tinggi, batang biru di pita itu hilang (turun ±80 dB), sedangkan batang vokal hampir tidak berubah.
 
-**Fitur baru yang ditunjukkan: Spektrogram 🆕**
+**Fitur yang ditunjukkan: Spektrogram**
 * Sumbu mendatar = waktu (0–3 detik), sumbu tegak = frekuensi (0–8 kHz), warna terang = energi kuat.
 * Noise dengkingan tampak sebagai **garis mendatar terang di 4.500 Hz** pada panel kiri, dan **hilang** di panel kanan.
 * Dengan pola **Ucapan "sa-si-su"**, terlihat dua jenis bunyi: konsonan *s* = semburan tegak sampai 8 kHz, vokal = pita-pita formant di bawah 3 kHz.
@@ -119,7 +119,7 @@ Semua presenter memakai **web yang sama**. Setiap orang menjelaskan **bagian web
   * **Efek suara:** vokal terdengar jernih dan terbuka kembali, **TAPI** noise di frekuensi tersebut mulai bocor masuk lagi.
 * **Tujuan utama:** menemukan titik temu (*sweet spot*): vokal sudah jelas, tetapi noisenya belum masuk (biasanya **3.000 – 3.500 Hz**).
 
-**Fitur baru yang ditunjukkan: Pencari Titik Manis f<sub>c</sub> 🆕**
+**Fitur yang ditunjukkan: Pencari Titik Manis f<sub>c</sub>**
 * Web menghitung ΔSNR untuk **puluhan nilai cutoff sekaligus**, lalu menggambarnya sebagai kurva ungu.
 * **Titik hijau** = cutoff dengan ΔSNR terbaik. **Garis putus-putus biru** = posisi slider sekarang.
 * Klik **🎯 Pakai titik terbaik** → slider langsung lompat ke titik itu.
@@ -159,13 +159,13 @@ Semua presenter memakai **web yang sama**. Setiap orang menjelaskan **bagian web
 | 41 | 20 sampel (1,25 ms) | ± 1.288 Hz | 41 |
 | 85 | 42 sampel (2,63 ms) | ± 621 Hz | 85 |
 
-**Fitur baru yang ditunjukkan: Respon Impuls h[n] 🆕**
+**Fitur yang ditunjukkan: Respon Impuls h[n]**
 * Batang biru = **koefisien FIR h[0] … h[M−1]**. Inilah "resep" filternya: output = jumlah input dikali koefisien ini (konvolusi).
 * Bentuknya **simetris** terhadap garis ungu di tengah ($n = \frac{M-1}{2}$). **Simetri inilah yang membuat fasa FIR linear.**
 * Makin banyak taps, makin panjang "ekor" sinc yang ikut dipakai → lereng filter makin tajam.
 * Sebagai pembanding, batang oranye = respon impuls IIR yang **tidak pernah benar-benar berhenti** (asal nama *Infinite* Impulse Response).
 
-**Fitur baru yang ditunjukkan: Pilihan Jendela (Window) FIR 🆕**
+**Fitur yang ditunjukkan: Pilihan Jendela (Window) FIR**
 Ganti jendela di dropdown sambil melihat tab **Magnitudo**. Kotak info langsung menampilkan lebar transisi dan redaman stopband.
 
 | Jendela | Lebar transisi ≈ | Redaman stopband | Ciri di grafik |
@@ -190,22 +190,22 @@ Intinya: **jendela = tukar-menukar antara kecuraman lereng dan kedalaman redaman
 
 * **FIR (Linear Phase):**
   * **Tab Fasa:** grafik berupa **garis lurus miring** ($\angle H(\omega) = -\alpha \omega$).
-  * **Tab Group Delay 🆕:** garis **datar** di $\frac{M-1}{2}$ sampel. Semua frekuensi tertunda sama persis.
+  * **Tab Group Delay:** garis **datar** di $\frac{M-1}{2}$ sampel. Semua frekuensi tertunda sama persis.
   * **Tab Pole-Zero:** semua pole (×) bertumpuk di titik pusat $z = 0$. Zero (○) banyak yang duduk tepat di lingkaran satuan pada daerah stopband.
   * **Intinya:** FIR tidak membuat suara terdengar aneh (*bebas distorsi fasa*) dan dijamin 100% stabil.
 * **IIR (Butterworth):**
   * **Tab Fasa:** grafik **melengkung** di sekitar frekuensi cutoff (*phase dispersion*).
-  * **Tab Group Delay 🆕:** ada **puncak** di dekat cutoff: frekuensi di sana tertunda lebih lama dari yang lain.
+  * **Tab Group Delay:** ada **puncak** di dekat cutoff: frekuensi di sana tertunda lebih lama dari yang lain.
   * **Tab Pole-Zero:** pole menyebar, tetapi semuanya **di dalam lingkaran satuan ($|z| < 1$)**. Nilai |z| maksimum ditampilkan di tabel.
   * **Intinya:** IIR jauh lebih hemat komputasi dan stabil selama semua pole di dalam lingkaran satuan.
 
-**Fitur baru yang ditunjukkan: Notch 50 Hz 🆕**
+**Fitur yang ditunjukkan: Notch 50 Hz**
 * Pilih noise **Dengung PLN 50 Hz**, arsitektur **FIR**, preset **BPF**. Dengungnya masih terdengar, karena FIR 41 taps tidak cukup panjang untuk memotong tajam di 150 Hz (ΔSNR hanya **+3,9 dB**).
 * Centang **Tambah notch 50 Hz**: dengung hilang dan ΔSNR naik ke **+15,1 dB**. Biayanya hanya **+5 perkalian per sampel** (satu biquad).
 * Di tab **Pole-Zero** muncul sepasang zero tepat di lingkaran satuan pada sudut 50 Hz, dengan pole sangat dekat di dalamnya. Zero di lingkaran satuan = frekuensi itu diredam total. Pole yang dekat = lebar takiknya sangat sempit (Q = 30), sehingga frekuensi lain tidak terganggu.
 * Pesan untuk dosen: FIR dan IIR bisa **digabung**. FIR untuk pita utama (fasa linear), IIR notch untuk satu frekuensi pengganggu (hemat).
 
-**Fitur baru yang ditunjukkan: Tabel Perbandingan Langsung 🆕**
+**Fitur yang ditunjukkan: Tabel Perbandingan Langsung**
 * Kedua filter dijalankan pada **sinyal yang sama** dengan cutoff yang sama, jadi perbandingannya adil.
 * Baris yang bisa dibacakan: **ΔSNR** masing-masing, **delay** di tengah passband, **perkalian per sampel** (FIR = M, IIR = 10 atau 20), **jumlah koefisien**, dan **kestabilan**.
 * Temuan penting: pada mode BPF, ΔSNR IIR bisa lebih kecil walaupun lerengnya tajam. Penyebabnya **distorsi fasa**: SNR dihitung dari bentuk gelombang, jadi frekuensi yang tertunda tidak sama ikut terhitung sebagai error. Ini bukti angka bahwa fasa linear FIR penting untuk audio.
